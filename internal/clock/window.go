@@ -19,7 +19,7 @@ func NewChillWindow(clk Clock, duration time.Duration) *ChillWindow {
 }
 
 func (w *ChillWindow) Active(anchor time.Time) bool {
-	return time.Since(anchor) < w.duration
+	return w.clk.Now().Sub(anchor) < w.duration
 }
 
 func (w *ChillWindow) Require(anchor time.Time) error {
