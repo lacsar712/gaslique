@@ -17,11 +17,15 @@ func (a *App) CalibrateFeed(ctx context.Context, tower model.TowerID, holder str
 	if err := a.feedLeases.Require(tower, holder, 30*time.Second); err != nil {
 		return err
 	}
+	// The lease must be released on every exit path, including a probe
+	// fault. Returning here without releasing left the tower's feed lease
+	// held, so the next shift's attempt to open the reliquefaction main
+	// valve saw "busy" until the whole station was reset.
+	defer a.feedLeases.ReleaseHolder(tower, holder)
 	if CalibrateProbe != nil {
 		if err := CalibrateProbe(ctx); err != nil {
 			return fmt.Errorf("calibrate: %w", err)
 		}
 	}
-	a.feedLeases.ReleaseHolder(tower, holder)
 	return nil
 }
