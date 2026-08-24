@@ -81,7 +81,13 @@ func New(cfg config.Config) (*App, error) {
 	if err := plant.InitProfile(zoneIDs, targets); err != nil {
 		return nil, err
 	}
-	ventBank, err := relique.NewVentBank(zoneIDs, "vent-damper")
+	// Scope the inter-segment vent dampers by tower so the DamperID (the
+	// isolation credential key used by DamperLock) is partitioned to the unit
+	// level, matching how ZoneID (<tower>-zone-NN) and FeedLeaseRegistry (by
+	// tower) are already scoped. A shared constant prefix would collide across
+	// lines and let one line's isolation lease bleed into another during the
+	// shared standdown window.
+	ventBank, err := relique.NewVentBank(zoneIDs, fmt.Sprintf("%s-vent-damper", towerID))
 	if err != nil {
 		return nil, err
 	}
