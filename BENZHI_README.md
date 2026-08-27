@@ -1,6 +1,6 @@
 # gaslique
 
-LNG liquefaction cold-box process control.
+gaslique 是一套 LNG 液化冷箱工业过程控制系统，用于冷箱温度监测、液化过程调节与联锁保护。
 
 ## Requirements
 
